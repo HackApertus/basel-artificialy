@@ -1,4 +1,4 @@
-# Hack Apertus Basel — Challenge Partner: Helbling
+# Hack Apertus Basel — Challenge Partner: Artificialy
 
 `team name`
 
@@ -11,7 +11,7 @@ The submission must comply with the [HackApertus T&C](https://hackapertus.ch/ter
 
 ## 🎯 The Challenge
 
-Apertus Identity Check - Can A Robot Verify Its Guest?
+To Pay, or Not to Pay, that is the question
 
 ## 🔧 Resources & Tools
 
