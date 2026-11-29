@@ -3,8 +3,8 @@
 A deeper write-up than the README: what you built, how it works, and what the
 numbers say.
 
-- **Challenge partner:** Helbling
-- **Challenge:** Apertus Identity Check - Can A Robot Verify Its Guest?
+- **Challenge partner:** Artificialy
+- **Challenge:** To Pay, or Not to Pay, that is the question
 - **Event:** On-site Basel
 - **Team:** `team name` — `member`, `member`, `member`
 - **Demo:** `link to video`
