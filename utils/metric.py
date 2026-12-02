@@ -183,9 +183,7 @@ class Scorer:
         if value is None:
             return ""
         if isinstance(value, float):
-            # An amount is compared at two decimals: 204.3 is 204.30. One written with more
-            # decimals keeps them, and so differs from the amount the invoice prints.
-            two_decimals = format(value, ".2f")
+            two_decimals = format(value or 0.0, ".2f")
             return two_decimals if float(two_decimals) == value else repr(value)
 
         # Text, a date or a code: capitals and repeated spaces do not count.
