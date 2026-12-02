@@ -5,7 +5,7 @@ GROUND_TRUTHS ?= data/train.csv
 PREDICTIONS ?= data/train.csv
 
 help: # list the commands
-	@grep -E '^[a-z-]+:.*# ' Makefile | sed 's/:.*# /\t/' | column -t -s '	'
+	@awk -F ':.*# ' '/^[a-z-]+:.*# /{printf "%-14s %s\n", $$1, $$2}' Makefile
 
 uv: # install uv, unless it is there
 	@command -v uv > /dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh

@@ -27,4 +27,4 @@ build/
 .vscode/
 
 # The data of the competition, downloaded from Kaggle
-data/
+/data/
