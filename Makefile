@@ -3,6 +3,7 @@ export PATH := $(HOME)/.local/bin:$(PATH)
 COMPETITION ?= hackapertus-artificialy
 GROUND_TRUTHS ?= data/train.csv
 PREDICTIONS ?= data/train.csv
+ONLY_SUBMITTED ?= false
 
 help: # list the commands
 	@awk -F ':.*# ' '/^[a-z-]+:.*# /{printf "%-14s %s\n", $$1, $$2}' Makefile
@@ -24,5 +25,5 @@ lint: # check the code with ruff
 format: # format the code with ruff
 	uv run ruff format
 
-score: # score your train PREDICTIONS, against train's GROUND_TRUTHS
-	uv run python -m utils.score $(PREDICTIONS) $(GROUND_TRUTHS)
+score: # score your train PREDICTIONS, against train's GROUND_TRUTHS; ONLY_SUBMITTED=true leaves out the invoices you did not predict
+	uv run python -m utils.score $(PREDICTIONS) $(GROUND_TRUTHS) $(if $(filter true,$(ONLY_SUBMITTED)),--only-submitted)

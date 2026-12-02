@@ -5,8 +5,9 @@ from enum import StrEnum
 DATE_PATTERN = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 UID_VAT_SUFFIX = re.compile(r"\s*(MWST|TVA|IVA|VAT)\s*$", re.IGNORECASE)
 
-SHOWN_IDS = 5
-SHOWN_CHARACTERS = 80
+# How much of a refused submission an error message quotes
+MAX_IDS_IN_ERROR = 5
+MAX_CELL_CHARACTERS_IN_ERROR = 80
 
 
 class SubmissionColumn(StrEnum):

@@ -13,15 +13,7 @@ from .constants import (
 
 
 class InvalidSubmission(Exception):
-    """A submission answers an invoice the set does not hold, or one invoice twice."""
-
-
-class ParticipantVisibleError(Exception):
-    """A submission that cannot be scored, with the reason.
-
-    Kaggle shows a team the message of an exception of this exact name, and hides the
-    message of any other.
-    """
+    """A submission that cannot be scored; its message says why."""
 
 
 class ExtractedAddress(BaseModel):
@@ -124,7 +116,7 @@ class ExtractionScore(BaseModel, frozen=True):
     )
 
     @property
-    def field_match(self) -> float:
+    def weighted_mean(self) -> float:
         """The extraction score of the invoice: the mean of its field scores, by weight."""
         weighted_scores = [
             FIELD_WEIGHTS[field] * score for field, score in self.field_scores.items()
@@ -136,19 +128,19 @@ class ExtractionScore(BaseModel, frozen=True):
 class RunScore(BaseModel, frozen=True):
     """The scores of a set of invoices; every invoice weighs the same."""
 
-    document_count: int = Field(description="How many invoices were scored.")
-    field_match: float = Field(
-        description="The extraction score: the mean over the invoices of their field match."
+    invoice_count: int = Field(description="How many invoices were scored.")
+    extraction_score: float = Field(
+        description="The mean over the invoices of their extraction score."
     )
-    balanced_accuracy: float = Field(
+    classification_score: float = Field(
         description=(
-            "The classification score: the mean of the accuracy on the invoices to pay and "
-            "of the accuracy on those not to pay."
+            "The balanced accuracy of the decisions: the mean of the accuracy on the "
+            "invoices to pay and of the accuracy on those not to pay."
         )
     )
 
     @computed_field
     @property
     def leaderboard_score(self) -> float:
-        """The number that ranks teams: the field match times the balanced accuracy."""
-        return self.field_match * self.balanced_accuracy
+        """The number that ranks teams: the extraction score times the classification score."""
+        return self.extraction_score * self.classification_score
