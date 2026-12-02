@@ -1,0 +1,27 @@
+.PHONY: help uv install data lint format score
+COMPETITION ?= hackapertus-artificialy
+GROUND_TRUTHS ?= data/train.csv
+PREDICTIONS ?= data/train.csv
+
+help: # list the commands
+	@grep -E '^[a-z-]+:.*# ' Makefile | sed 's/:.*# /\t/' | column -t -s '	'
+
+uv: # install uv, unless it is there
+	@command -v uv > /dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
+
+install: uv # install the dependencies into .venv
+	uv sync
+
+download-data: # download the data of the competition from Kaggle into data/
+	uv run kaggle competitions download $(COMPETITION) -p data
+	uv run python -m zipfile -e data/$(COMPETITION).zip data
+	rm data/$(COMPETITION).zip
+
+lint: # check the code with ruff
+	uv run ruff check
+
+format: # format the code with ruff
+	uv run ruff format
+
+score: # score your train PREDICTIONS, against train's GROUND_TRUTHS
+	uv run python -m utils.score $(PREDICTIONS) $(GROUND_TRUTHS)

@@ -25,3 +25,6 @@ build/
 .DS_Store
 .idea/
 .vscode/
+
+# The data of the competition, downloaded from Kaggle
+data/
