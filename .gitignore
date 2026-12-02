@@ -28,3 +28,6 @@ build/
 
 # The data of the competition, downloaded from Kaggle
 /data/
+
+# The log files of your runs
+/logs/
