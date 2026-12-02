@@ -51,6 +51,7 @@ Keep the files and directories as shown below — don't rename or move them.
 | `LICENSE` | Apache-2.0 |
 | `src/` | Your code |
 | `utils/` | What we give you to start from: the model of an extraction and the scoring code |
+| `tests/` | The tests of `utils/`, which `make test` runs |
 | `pyproject.toml`, `uv.lock` | The Python environment, managed with [uv](https://docs.astral.sh/uv/) |
 | `Makefile` | The commands; `make help` lists them |
 | `data/` | The data of the competition, on your machine only: Git ignores it |
