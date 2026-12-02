@@ -2,7 +2,7 @@
 export PATH := $(HOME)/.local/bin:$(PATH)
 COMPETITION ?= hackapertus-artificialy
 GROUND_TRUTHS ?= data/train.csv
-PREDICTIONS ?= data/train.csv
+PREDICTIONS ?= train_submission.csv
 ONLY_SUBMITTED ?= false
 
 help: # list the commands
