@@ -11,7 +11,23 @@ The submission must comply with the [HackApertus T&C](https://hackapertus.ch/ter
 
 ## 🎯 The Challenge
 
-To Pay, or Not to Pay, that is the question
+**To Pay, or Not to Pay, that is the question.**
+
+Elsinore Research AG, a fictional company in Basel, receives invoices from its vendors in
+German, French, Italian and English, as PDFs, scans and phone photos. Some of them must not
+be paid. Your system reads each invoice and answers two questions:
+
+1. **What does it say?** Return the fields a payment needs, as structured data.
+2. **Do we pay it?** Answer `pay` or `not_pay`.
+
+You receive 400 invoices with their answers, 200 without, and the company's records. Your
+answers for the 200 go to Kaggle as one CSV file, and the leaderboard ranks them by how well
+you read times how well you decide.
+
+| Where | What you find there |
+| --- | --- |
+| [The competition on Kaggle](https://www.kaggle.com/competitions/hackapertus-artificialy) | The story, the data, the format of a submission, how it is scored, the rules and the leaderboard |
+| [challenge_description.md](challenge_description.md) | The deliverables, and what we judge beyond the leaderboard |
 
 ## 🔧 Resources & Tools
 
@@ -31,9 +47,14 @@ Keep the files and directories as shown below — don't rename or move them.
 | --- | --- |
 | `README.md` | The submission requirements |
 | `technical_report.md` | The deeper write-up: architecture, evaluation, limitations |
-| `challenge_description.md` | Complete Challenge description incl. deliverables 
+| `challenge_description.md` | Complete Challenge description incl. deliverables |
 | `LICENSE` | Apache-2.0 |
 | `src/` | Your code |
+| `utils/` | What we give you to start from: the model of an extraction and the scoring code |
+| `tests/` | The tests of `utils/`, which `make test` runs |
+| `pyproject.toml`, `uv.lock` | The Python environment, managed with [uv](https://docs.astral.sh/uv/) |
+| `Makefile` | The commands; `make help` lists them |
+| `data/` | The data of the competition, on your machine only: Git ignores it |
 
 ## Environment
 
@@ -73,7 +94,76 @@ The submission must:
 
 ## Getting started
 
-1. Click **Use this template** to create your own repository.
+You need `make` and `curl`, which most machines have. If yours does not:
+
+| System | How to get them |
+| --- | --- |
+| Debian, Ubuntu | `sudo apt install make curl` |
+| macOS | `xcode-select --install` |
+| Windows | Work inside [WSL](https://learn.microsoft.com/en-us/windows/wsl/install), then as on Ubuntu |
+
+1. Click **Use this template** to create your own repository, and clone it.
+2. Run `make install`. It installs [uv](https://docs.astral.sh/uv/) if you do not have it,
+   then the environment into `.venv`. Add what you need with `uv add <package>`.
+3. Join [the competition on Kaggle](https://www.kaggle.com/competitions/hackapertus-artificialy) and accept its rules. Then run `make download-data`, which
+   downloads the data into `data/`. It needs your
+   [Kaggle API token](https://www.kaggle.com/docs/api#authentication); without one, download
+   the data from the competition's Data tab and unzip it into `data/`.
+4. Write your code in `src/`. A module or a package you put there, and `utils`, can be
+   imported from anywhere in the environment.
+5. Score your answers on train with `make score`, then submit the ones for test on Kaggle.
+
+## 🧰 Utilities
+
+`utils/` holds the code Kaggle scores a submission with, so that you start from the model
+of an answer instead of writing it, and measure yourself before you submit.
+
+| Module | What it holds |
+| --- | --- |
+| `constants.py` | The columns of a submission, the values of a currency, a country and a decision, the fields that are scored and their weights |
+| `models.py` | `InvoiceExtraction`, the model of an extraction, a prediction, a ground truth and the scores |
+| `metric.py` | How a submission is read and scored |
+| `score.py` | The command behind `make score` |
+| `logging_setup.py` | `setup_logger`, the logging of a run: to the console, and to a file when you give it a directory |
+
+
+### The model of an extraction
+
+`InvoiceExtraction` is the extraction as a Pydantic model, with the fields and the types the
+scoring reads.
+
+```python
+import pandas as pd
+
+from utils.models import InvoiceExtraction
+
+# What to ask the model for, as a JSON Schema.
+schema = InvoiceExtraction.model_json_schema()
+
+# Read an answer of the model; a value of the wrong type raises a ValidationError.
+extraction = InvoiceExtraction.model_validate_json('{"number": "00015", "total": 204.31}')
+
+# Write the rows of a submission. pandas doubles the quotes of the JSON for you.
+row = {"id": "doc-0123456789ab", "extraction": extraction.model_dump_json(), "disposition": "pay"}
+pd.DataFrame([row]).to_csv("submission.csv", index=False)
+```
+
+### Your scores on train
+
+Kaggle returns one number per submission. On train you have the answers, so you can see
+the two scores that number is made of.
+
+```shell
+make score PREDICTIONS=train_submission.csv
+```
+
+`train_submission.csv` is a file of your own, with the columns of `submission.csv` and your
+predictions for invoices of train. Every invoice of train is scored, and one the file does
+not hold scores 0. To score only the invoices the file holds, and so keep a part of train
+aside, add `ONLY_SUBMITTED=true`. The command logs the extraction score, the
+classification score and their product, and warns of the rows it
+could not read. To see each value it could not read, run it with `-v`:
+`uv run python -m utils.score -v train_submission.csv data/train.csv`.
 
 ## License
 

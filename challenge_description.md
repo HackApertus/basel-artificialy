@@ -10,21 +10,22 @@ Document information extraction and validation in financial domain
 
 ## Summary (2-sentences)
 
-#FIX
+Teams build a system on Apertus that reads the invoices a company receives, in four languages and as PDFs, scans or phone photos, and decides for each one whether to pay it.
+A Kaggle leaderboard ranks them on how well they read and how well they decide, and we also judge how the system was built.
 
 ## Context and Background
 
-A Swiss manufacturer company receives a huge number of invoices from vendors and wants to automate the process.
-At the moment, for each invoice an employee must decide, whether to pay it or hold it for manual inspection. The company wants to automate this process.
+Elsinore Research AG, a fictional company in Basel, receives a huge number of invoices from vendors.
+Until now, for each invoice an employee decided whether to pay it or hold it for manual inspection. The employee has left, and the company wants to automate this process.
 
-Invoices arrive in German, French, Italian and English, scans or photos, and contain errors, 
-e.g. broken totals, invalid bank details, duplicates, changed accounts, missing pages. 
+Invoices arrive in German, French, Italian and English, as generated PDFs, scans or phone photos, and some of them must not be paid.
+Which ones, and why, is for the teams to find: the training data shows which invoices were refused, not the reason.
 
-The system must extract the fields as printed and return a single PAY / NOT_PAY decision. Data is sensitive and multilingual, so it runs on-prem on Apertus. Invoices are generated synthetically so the dataset is reproducible and shared.
+The system must extract the fields as printed and return a single `pay` / `not_pay` decision. Data is sensitive and multilingual, so it runs on-prem on Apertus. Invoices are generated synthetically so the dataset is reproducible and shared.
 
 ## Problem Description
 
-The problem: Every month the accounts-payable team receives a large volume of vendor invoices, in several languages and several formats. Some arrive as clean digital PDFs; others as scans or phone photos. Add to that the reality of invoice data: amounts that don't add up, reference numbers that are wrong, bank accounts that have changed since the vendor was created, duplicates of invoices already paid, pages that never arrived. Spotting these by eye is slow, and a single missed error can mean paying something that should have been blocked.
+The problem: Every month the accounts-payable team receives a large volume of vendor invoices, in several languages and several formats. Some arrive as clean digital PDFs; others as scans or phone photos. Add to that the reality of invoice data: some invoices carry clerical errors, and some are attempts at fraud. Spotting these by eye is slow, and a single missed error can mean paying something that should have been blocked.
 
 The goal: The company wants to automate the triage: read each incoming invoice, extract what it says, and decide whether it is safe to pay automatically or whether it must be held for a human. 
 
@@ -35,12 +36,12 @@ The challenge: For the purposes of the event, we generate the invoices synthetic
 ## Main Objective
 
 Each participant should focus on:
-- understanding data composition, good invoices and bad ones, understanding defects
-- extract informations from each invoice, in the form of a Json schema
-- validate the extracted information. E.g. is the IBAN valid? Is the vendor reliable? Was the invoice already payed? To take these decisions, participants need to interact with the company database. Additionally, some invoice could have math mistakes, therefore, they need to be validated with ad-hoc tools
+- understanding data composition: which invoices were paid, which were refused, and why
+- extract the information each invoice prints, as a JSON object of the published schema
+- validate the extracted information against what the company knows. To take these decisions, participants need to interact with the company database, which comes with the data
 - take a decision on what to do with the invoice.
 
-The final output `submissions.json` must include the extracted schema + the decision `PAY` | `NOT PAY`
+The final output `submission.csv` must include, for each invoice of the test set, the extracted JSON object + the decision `pay` | `not_pay`
 
 # 2. Resources, Tools & Support
 
@@ -48,25 +49,25 @@ The final output `submissions.json` must include the extracted schema + the deci
 
 Type: synthetic invoices from a controlled fictional world; all fictional/non-payable.
 
-Format: images (scan/photo derivative) + JSON ground truth. 
-Additionally, a structured reference files, e.g. a dump of the company db.
+Format: one PDF file per invoice, which is a generated PDF, a scan or a phone photo. The answers are a CSV file.
+Additionally, a structured reference file: a dump of the company db, as an SQLite file.
 
-Access: two downloadable splits:
-- train (images + JSON ground truth). This data is used by individual teams for internal evaluations, few shot prompting or for post-training.
-- val+test (images only). This data is used for public evaluation. The val test is used to populate the public leaderboard, visible during the challenge. 
-The test one will be used at the end of the event for the final leaderboard. Kaggle-like. The two splits, val+test are provided in a merged state, and teams will not be able to distinguish which sample belongs to which partition.
-The val accuracy is shown during the hackathon, the test one is disclosed at the end of the event.
+Access: on Kaggle, at https://www.kaggle.com/competitions/hackapertus-artificialy, two splits:
+- train (400 invoices + their answers). This data is used by individual teams for internal evaluations, few shot prompting or for post-training.
+- test (200 invoices only). This data is used for the evaluation. One half populates the public leaderboard, visible during the challenge.
+The other half will be used at the end of the event for the private leaderboard, which is the final one. The two halves are provided in a merged state, and teams will not be able to distinguish which sample belongs to which half.
+The public score is shown during the hackathon, the private one is disclosed at the end of the event.
 
 ## Available APIs & Services
 
-Offline, Kaggle-style.
-The only interface is the submission file + published schema. 
-As about the submission, we expect the user to have access to a site where they can submit their solutions and see a live score for that.
-We will provide the evaluation script that will check the private ground truth.
+Offline, on Kaggle.
+The only interface is the submission file + published schema.
+Teams submit their solutions at https://www.kaggle.com/competitions/hackapertus-artificialy and see a live score on the public leaderboard, up to the number of submissions a day its rules state.
+The evaluation script runs on Kaggle, against the private ground truth.
 
 ## Supporting Materials
 
-Minimalistic: the clear definition of the expected schema, as well as the schema of the tables available in the db dump.
+Minimalistic: the JSON Schema of the expected extraction, as well as the schema of the tables available in the db dump.
 
 # 3. Technical Preferences
 
@@ -89,13 +90,13 @@ Apertus 1.5 8B or 70B
 Apertus v1.5 (8B or 70B) from Hugging Face (huggingface.co/swiss-ai), accessed via the CSCS / Keera Gateway.
 
 Check the specific model requirements here:
-https://hackapertus.notion.site/zurich-challenges-model-requirements
+https://hackapertus.notion.site/basel-challenges-model-requirements
 
 # 4. Outputs & Evaluation
 
 ## Expected Outputs
 
-- submissions.json: json file including the extracted Json schema from the invoices, including the decision label
+- submission.csv, submitted on Kaggle: for each invoice of the test set, the extracted JSON object and the decision label
 - Source code, test results including the tested artefacts in a public Git repository based on template: https://github.com/HackApertus/basel-artificialy
 - URL Hugging Face hub in case models are produced (e.g. fine-tuned models)
 - Technical report (max. 6 pages, pdf): architecture and data flow showing that no data leaves the on-premises environment, the guardrail and context-restriction patterns used, and a list of every model used (development and runtime) with version
@@ -114,20 +115,24 @@ The message we want to convey: LLMs do an impressive job on documents, but a rea
 
 The leaderboard evaluation has two main components:
 
-1. Extraction accuracy:  per-field correctness of the extracted schema, judged against the ground truth. Fields contribute to a field-level score (how to aggregate the field level into the final one still to be defined, e.g. uniform contribution or identifying more relevant fields)
-2. Decision correctness: whether the PAY or NOT_PAY decision is right.
+1. Extraction accuracy: per-field correctness of the extracted values, judged against what the invoice prints. A field is right or wrong, and the fields a payment depends on most weigh more.
+2. Decision correctness: whether the `pay` or `not_pay` decision is right, as a balanced accuracy over the invoices to pay and the invoices to refuse.
 
-The two metrics are correlated, since the extracted results need to provide the corrected values, after information verification. For example, in case an invoice reports a wrong total, the submitted solution is expected to provide the correct value after summing line items. In other words, understanding that there is a defect is required to trigger a resolution procedure. We would invest more time in deeply understand the implication on this correlation to appropriately tune the challenge complexity.
+The leaderboard ranks teams by the product of the two, so a system needs both: one that reads every field and pays every invoice gets half the score.
 
-Teams are evaluated on the val+test split, which is delivered as invoice images-only (no ground truth). Teams submit a single JSON array of predictions covering the whole split. From this set the organizer selects two secret, balanced subsets:
+The extraction is judged against the printed values, and a team never corrects one. For example, in case an invoice reports a wrong total, the wrong total is the right extraction; whether to pay that invoice is the other question.
 
-- val:  scored live during the event (a feedback leaderboard);
-- test:  scored at the end for the final leaderboard.
+Teams are evaluated on the test split, which is delivered as invoices only (no answers). Teams submit a single CSV file of predictions covering the whole split. From this set the organizer selects two secret, balanced subsets:
+
+- public: scored live during the event (a feedback leaderboard);
+- private: scored at the end for the final leaderboard.
 
 The membership of each subset is not disclosed, so teams cannot know which inputs are ranked live vs. final, nor tune to a specific subset.
 
 Beyond the numbers, the leaderboard is not the whole story. We also weigh how the solution was built:
 
+- Apertus gives the answers: they come from a model of the Apertus family.
+- Reproducibility and automation: running the pipeline again gives the same submission, from the PDF files to the CSV file with no manual step.
 - Evaluation procedure: how the team measured progress: the experiments they ran, how they tracked them, and how they moved from a baseline to a more advanced solution. This is the process that makes a real system succeed and mitigates its risk, the most important metric.
 - Project structure and code quality: the codebase is readable, maintainable, and engineered rather than hacked together (with exceptions due to time constraints). 
 - Trade-offs and decision-making: the judgement shown in what to optimize, what to leave out, and how to reason about the choices made.
