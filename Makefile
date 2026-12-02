@@ -1,4 +1,5 @@
-.PHONY: help uv install data lint format score
+.PHONY: help uv install download-data lint format score
+export PATH := $(HOME)/.local/bin:$(PATH)
 COMPETITION ?= hackapertus-artificialy
 GROUND_TRUTHS ?= data/train.csv
 PREDICTIONS ?= data/train.csv
