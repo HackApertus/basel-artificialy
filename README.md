@@ -106,12 +106,33 @@ You need `make` and `curl`, which most machines have. If yours does not:
 2. Run `make install`. It installs [uv](https://docs.astral.sh/uv/) if you do not have it,
    then the environment into `.venv`. Add what you need with `uv add <package>`.
 3. Join [the competition on Kaggle](https://www.kaggle.com/competitions/hackapertus-artificialy) and accept its rules. Then run `make download-data`, which
-   downloads the data into `data/`. It needs your
-   [Kaggle API token](https://www.kaggle.com/docs/api#authentication); without one, download
-   the data from the competition's Data tab and unzip it into `data/`.
+   downloads the data into `data/`. It needs [your Kaggle API token](#your-kaggle-api-token);
+   without one, download the data from the competition's Data tab and unzip it into `data/`.
 4. Write your code in `src/`. A module or a package you put there, and `utils`, can be
    imported from anywhere in the environment.
 5. Score your answers on train with `make score`, then submit the ones for test on Kaggle.
+
+### Your Kaggle API token
+
+`make download-data` downloads the data with Kaggle's command line tool, which acts as your
+Kaggle account and so needs a token of yours.
+
+1. Open <https://www.kaggle.com/settings/api> and click **Generate New Token**, under
+   **API**. Copy the token Kaggle shows.
+2. Save it in the file the tool reads:
+
+   ```shell
+   mkdir -p ~/.kaggle
+   echo "<your token>" > ~/.kaggle/access_token
+   chmod 600 ~/.kaggle/access_token
+   ```
+
+   To keep it out of a file, set it in the terminal you work in instead:
+   `export KAGGLE_API_TOKEN="<your token>"`.
+3. Run `make download-data`.
+
+The token is a password to your account: keep it out of your repository. If the download
+answers `403 Forbidden`, your account has not joined the competition and accepted its rules.
 
 ## 🧰 Utilities
 
