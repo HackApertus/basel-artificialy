@@ -28,7 +28,7 @@ you read times how well you decide.
 | --- | --- |
 | [The competition on Kaggle](https://www.kaggle.com/competitions/hackapertus-artificialy) | The story, the data, the format of a submission, how it is scored, the rules and the leaderboard |
 | [challenge_description.md](challenge_description.md) | The deliverables, and what we judge beyond the leaderboard |
-| [discord]([challenge_description.md](https://discord.com/channels/1496448433265840189/1576926102708949062)) | The Artificialy's challenge discord. |
+| [discord](https://discord.com/channels/1496448433265840189/1576926102708949062) | The Artificialy's challenge discord. |
 
 ## 🔧 Resources & Tools
 
